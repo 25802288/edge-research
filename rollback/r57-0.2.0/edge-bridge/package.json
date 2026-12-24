@@ -1,0 +1,31 @@
+{
+  "name": "@local/dsh-edge-bridge",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 0 probe skeleton: DSH harness bridge to the daily Microsoft Edge profile via an unpacked MV3 extension and a loopback WebSocket server.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "vendor",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "scripts": {
+    "probe:server": "node test/probe-server.mjs",
+    "probe:selftest": "node test/selftest.mjs",
+    "probe:verify": "node test/verify-manifest.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

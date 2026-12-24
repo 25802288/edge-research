@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSH Edge Bridge — 控制页 · R47</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <h1>DSH Edge Bridge <span class="tag">R47</span></h1>
+  <button id="inlineReview">在本页置顶审批和共享</button>
+  <button id="openReview">备用：独立窗口</button>
+  <p class="hint">推荐在知网页面右键扩展图标，选择“在边栏中打开”，再点置顶。核对域名、标题、窗口和标签编号。</p>
+  <span id="openResult"></span>
+  <p class="hint">Control page. Toolbar click opens/reuses this page. Call <code>edge_status</code> in DSH to get the host port and pairing-code file path; read that file locally (do not send its value to the model) and enter port + code below.</p>
+
+  <section>
+    <h2>State</h2>
+    <dl>
+      <dt>Extension ID</dt><dd id="extid">—</dd>
+      <dt>Connection</dt><dd id="conn">—</dd>
+      <dt>Token</dt><dd id="tokenstate">—</dd>
+      <dt>Server port</dt><dd id="portstate">—</dd>
+      <dt>Alarm</dt><dd id="alarmstate">—</dd>
+      <dt>Last attach</dt><dd id="attachstate">—</dd>
+      <dt>Last detach</dt><dd id="detachstate">—</dd>
+      <dt>Last hello_ok</dt><dd id="hellostate">—</dd>
+    </dl>
+    <button id="panelcheck">panel behavior</button>
+    <pre id="panelbehaviormsg" class="msg"></pre>
+  </section>
+
+  <section>
+    <h2>1 · Pair / Connect</h2>
+    <label>Port <input id="port" type="number" min="1" max="65535" placeholder="host port from edge_status"></label>
+    <label>Pairing code <input id="paircode" type="text" maxlength="8" placeholder="from pairing-code file (first time)"></label>
+    <button id="connect">Connect</button>
+    <button id="disconnect">Disconnect</button>
+    <p id="connectmsg" class="msg"></p>
+  </section>
+
+  <section>
+    <h2>2 · Share a tab (per-tab read lease)</h2>
+    <p>仅显示允许的网站。恢复会切换到该标签并取消旧共享。加载完成后，返回此页核对标题，再点只读共享。</p>
+    <button id="refreshTabs">刷新列表</button>
+    <div id="targets"></div>
+    <input id="tabselect" type="hidden" value="">
+    <p id="leasemsg" class="msg"></p>
+    <pre id="leases" class="msg">[]</pre>
+    <p class="hint">Only tabs you share here are visible to edge_tabs/edge_read. A lease is dropped on navigation, tab close, disconnect, revoke, or if Edge's debugger is detached. Temporary fetch tabs appear above as owner bridge-fetch (read-only, ephemeral) and close automatically.</p>
+  </section>
+
+  <section>
+    <h2>2b · 临时后台抓取（fetch）</h2>
+    <label><input id="fetchenabled" type="checkbox"> 允许 DSH 为白名单站点创建临时后台标签页（fetch）</label>
+    <p id="fetchmsg" class="msg"></p>
+    <p class="hint">默认关闭。仅当目标 URL 及最终 URL 都在允许列表（allowedHosts）内且本开关开启时，DSH 才会新开后台标签页抓取；临时标签页以只读 ephemeral lease（owner = bridge-fetch）出现在共享列表与宿主 tabs.list 中，完成后自动关闭。关闭本开关或点 Stop 会立即中止在途抓取并关闭临时标签页；allowedHosts 为空时不能开启。</p>
+    <pre id="fetchstate" class="msg">—</pre>
+  </section>
+
+  <section>
+    <h2>2c · 写确认（等待用户批准）</h2>
+    <p class="hint">写操作（navigate/click/type/select）会先在此挂起，需你点「允许本次」；60 秒不操作自动过期（APPROVAL_TIMEOUT，未执行）。每次批准只绑定到这一条具体的 tool/action（例如一次 click 不能用于 navigate/type/select）以及批准前只读解析出的目标元素身份、页面 URL、文档标识和参数摘要；执行时立即消费，失败也不保留；需要再写请重新确认。导航、Stop、断线或撤销会中止/清除未执行的批准。agent 只能等待，不能自批。批准只表示授权，不代表动作成功。</p>
+    <button id="syncReview">同步审批</button>
+    <div id="reviewState" role="status">连接中</div>
+    <div id="pendingWrites">(无待确认写操作)</div>
+    <p id="writemsg" class="msg"></p>
+    <h2>2d · 已批准（一次性，执行时即消费）</h2>
+    <div id="writeApprovals">(无有效写批准)</div>
+    <h2>2e · 写结果与隔离（按 opId）</h2>
+    <p class="hint">结果以 opId 为单位显示：transportStatus（传输结果）与 executionStatus（执行结果）分开记录；NOT_EXECUTED（已确认未派发）、SUCCEEDED（已确认完成，含宿主超时后经绑定回执确认的 EXECUTION_SUCCEEDED_AFTER_HOST_TIMEOUT）、EXECUTION_UNKNOWN（派发后结果无法确认）。所有写操作 retryAllowed=false。EXECUTION_UNKNOWN 按持久目标身份（leaseId/targetId/页面指纹，不仅 tabId）隔离，禁止后续写；若隔离目标无法与当前共享目标匹配则封锁整个桥接写能力。直到你在页面上人工读回核对后点击下方按钮显式解除。解除隔离不等于撤销已经发生的页面动作；abort 只是尽力取消。</p>
+    <div id="writeResults">(暂无写记录)</div>
+    <h2>2f · 写能力（默认禁用）</h2>
+    <p id="capabilityState" class="msg">—</p>
+    <p class="hint">默认仅允许 type，且只限可见可用的普通 input[type=text|search] 或 textarea（隔离执行环境中同一次同步执行单元校验并替换）；contenteditable/密码/OTP/支付/隐藏/敏感自动填充字段一律拒绝。click、navigate、select 默认禁用，未验证能力默认禁用；仅在隔离测试 profile 的 fixture 中使用下方按钮显式开启（仅本次扩展会话有效，重启后恢复默认禁用；WS/agent 无法开启；需点击两次确认）。</p>
+    <button id="enableFixtureCaps">启用隔离 fixture 测试能力（click/navigate/select）</button>
+    <p class="hint">R56：恢复候选 edge_restore 默认关闭，且宿主工具入口默认不注册。仅隔离测试时，先由控制页开启（仅本次扩展会话，不持久化），并只在隔离 fixture 配置 enableRestore=true 下暴露；正式只读核心不依赖它，手动恢复路径始终可用。</p>
+    <button id="enableFixtureRestore">启用隔离 fixture 恢复候选 edge_restore（默认关闭，仅本次会话）</button>
+  </section>
+
+  <section>
+    <h2>3 · Stop / rotate / revoke</h2>
+    <button id="stop">Stop</button>
+    <button id="rotate">Rotate token</button>
+    <button id="revoke">Revoke pairing</button>
+    <p class="hint">Stop disconnects and clears all leases (token stays; reconnect with port only). Revoke invalidates the token; call edge_status for a new pairing code.</p>
+  </section>
+
+  <section>
+    <h2>4 · Debugger diagnostics (last shared tab only)</h2>
+    <button id="attach">Attach + evaluate document.title</button>
+    <button id="detach">Detach</button>
+    <p id="debuggermsg" class="msg"></p>
+  </section>
+
+  <section>
+    <h2>5 · chrome.alarms</h2>
+    <button id="alarmtest">Ensure + read bridge-reconnect alarm</button>
+    <p id="alarmmsg" class="msg"></p>
+  </section>
+
+  <section>
+    <h2>Log</h2>
+    <div class="row"><button id="refresh">Refresh</button><button id="clearLog">Clear log</button></div>
+    <pre id="log">(empty)</pre>
+  </section>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

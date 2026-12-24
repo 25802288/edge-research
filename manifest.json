@@ -1,0 +1,35 @@
+{
+  "name": "edge-research",
+  "version": "0.2.1",
+  "base": "Edge Bridge 0.2.1 (stable, accepted)",
+  "createdAt": "2026-12-25",
+  "skill": {
+    "name": "edge-research",
+    "path": "skill/edge-research/SKILL.md"
+  },
+  "components": {
+    "plugin": "plugin/edge-bridge",
+    "extension": "plugin/edge-bridge/extension",
+    "skill": "skill/edge-research",
+    "docs": "docs",
+    "verification": "verification",
+    "rollback": "rollback/r57-0.2.0"
+  },
+  "verification": {
+    "newSessionAutoInvocation": "PASS",
+    "offlineRegression": "PASS",
+    "realEdgeBlindAcceptance": "PASS (3 tasks)"
+  },
+  "excluded": [
+    "login info",
+    "cookies",
+    "pairing codes",
+    "tokens",
+    "host-state",
+    "Edge extension local storage",
+    "personal browser data/profile",
+    "deployment-backup*",
+    "session files",
+    "model credentials"
+  ]
+}

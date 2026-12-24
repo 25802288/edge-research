@@ -1,0 +1,15 @@
+# DSH Edge Bridge — R56 trial deployment config (2026-12-24).
+# Controlled trial: read-only core; allowedHosts restricted to explicit test domains; restore candidate OFF.
+- insert:
+    - id: dsh-edge-bridge
+      name: '@local/dsh-edge-bridge'
+      config:
+        port: 0                    # 0 = random loopback port
+        allowedHosts:
+          - example.com
+          - example.org
+        maxSnapshotChars: 20000
+        approvalTimeoutMs: 60000
+        readLoadWaitMs: 3000
+        enableRestore: false
+        restoreExecTimeoutMs: 15000

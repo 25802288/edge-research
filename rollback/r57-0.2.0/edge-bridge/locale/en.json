@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Edge Bridge",
+    "description": "Phase 0 probe skeleton: connect DeepSeek Harness to the daily Microsoft Edge profile via an unpacked MV3 extension and a loopback WebSocket bridge.",
+    "detail": "docs/DETAIL.md"
+  }
+}

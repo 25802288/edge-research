@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Edge Bridge（Edge 扩展桥）",
+    "description": "Phase 0 可行性探针：通过未打包 MV3 扩展 + 127.0.0.1 WebSocket 桥接日常 Microsoft Edge。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,33 @@
+# DSH Edge Bridge — R57 / 0.2.1 candidate config (2026-12-25).
+# R56 personal sharing allowlist stays narrow (example.com, example.org).
+# R57 background work mode has its own public-domain scope; login domains are separate and EMPTY this round.
+- insert:
+    - id: dsh-edge-bridge
+      name: '@local/dsh-edge-bridge'
+      config:
+        port: 0                    # 0 = random loopback port
+        allowedHosts:
+          - example.com
+          - example.org
+        maxSnapshotChars: 20000
+        approvalTimeoutMs: 60000
+        readLoadWaitMs: 3000
+        enableRestore: false
+        restoreExecTimeoutMs: 15000
+        enableBackgroundMode: true
+        backgroundPublicDomains:
+          - bing.com
+          - example.com
+          - example.org
+          - iana.org
+          - zstu.edu.cn
+          - learn.microsoft.com
+        backgroundLoginDomains: []
+        backgroundAllowedOps:
+          - search
+          - navigate
+          - read
+          - snapshot
+          - close
+        backgroundTaskTtlMs: 600000
+        backgroundNavWaitMs: 12000

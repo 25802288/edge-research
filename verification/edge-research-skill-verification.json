@@ -1,0 +1,26 @@
+{
+  "sessionId": "0b89ed5a-bfd4-4615-bf35-8c30fe677ff3",
+  "parentSession": "session-67f0f229-bd5f-4854-8a2a-8513087473c4",
+  "prompt": "帮我查一下 IANA 关于示例域名的官方说明，并对比 example.com 和 example.org 的正文与链接，附上来源链接。",
+  "outerCalls": {
+    "run_code": 17
+  },
+  "ptcDispatch": {
+    "skill": 1,
+    "edge_status": 1,
+    "edge_bg_start_task": 1,
+    "edge_bg_create_tab": 1,
+    "edge_bg_visit": 9,
+    "edge_bg_read": 6,
+    "edge_bg_snapshot": 4,
+    "edge_bg_stop_task": 1
+  },
+  "skillCalls": [],
+  "forbiddenDispatches": [],
+  "verdict": "PASS",
+  "allowedNonBgDispatches": [
+    "skill",
+    "edge_status"
+  ],
+  "note": "New session (subagent edge-research-verify) auto-loaded skill edge-research via skill tool, checked edge_status, and used only edge_bg_* for background search/navigation/read/snapshot/stop; no CUA/screenshots/keyboard/mouse/bcdp/web_search/web_fetch/edge_tabs personal sharing. Its task was stopped (bg-9a20605a… stop ok at 17:53:48)."
+}

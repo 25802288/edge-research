@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "DSH Edge Bridge — Phase 0 probe",
+  "version": "0.2.0",
+  "description": "Phase 0 feasibility probe: connect DeepSeek Harness to the daily Microsoft Edge profile via an unpacked MV3 extension and a loopback WebSocket bridge.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "storage",
+    "sidePanel",
+    "tabGroups",
+    "alarms"
+  ],
+  "host_permissions": [],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "DSH Edge Bridge — Phase 0 probe"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxqXGmZP3PyPU7d7PPrRn4SNW9Mnml9BeqZp1Q+0pK0Nbf6C/yFXG4Q6cx7QpAUd9uG/DPlgN/SPiEkG1uiEhDcYgyQ0xZ5ypxPnx9Qpc6FinPRK1rIL74j7qBakVUifn0jEMXXNZT28olw81XX/ht0XAH6PlCGZiNpO/d/SUz9qgJ8CoyVhaAUW/klgfx5uuK4fpe40vVMLvIHMgPNr0wtWEfHK++K6qKHf88QizT9VP25PhXIOd05VtjyYl12Zmi3ztADOJzumPEbL8FMM+Du9j3+YdgnPBrdxne+Oc0UJPBFWzwAwnRx1Z9Gd9xvIyg+AcTMEHFdytMecPU43HywIDAQAB",
+  "content_scripts": []
+}
