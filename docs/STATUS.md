@@ -8,7 +8,7 @@
 控制页状态：`bgModeState` 显示 `enabled=true · allowedDomains=[bing.com,example.com,example.org,iana.org,zstu.edu.cn,learn.microsoft.com] · allowedOps=[search,navigate,read,snapshot,close] · loginDomains=[] · activeTasks=0`。
 
 ## 当前已验证运行状态（2026-12-25 最终验收）
-- host 0.2.1 / extension 0.2.1；port 62340（随机端口，重载后会变，请以 `edge_status` 为准）；connected=true。
+- host 0.2.1 / extension 0.2.1；当前 port 55092（build 20261225-r2 起 host 启动优先复用 ~/.dsh/cache/dsh-edge-bridge/server.json 持久端口；仅占用重试失败才回退随机端口；以 edge_status 为准）；connected=true（2026-12-25 16:49 握手）。
 - 用户日常 Edge 默认 profile（pid 40740）；用户原 6 标签与前台标签未变；后台模式由用户亲自启用。
 - 三次真实盲测通过：浙理工三条 AI/科研创新新闻；微软官方 Edge 扩展文档 API 对比；IANA 示例域名说明与 example.com/example.org 对比；模型仅调用 `edge_bg_*`，零 CUA/截图/键鼠/逐页授权；任务标签已清理。
 - 新会话自动调用验证通过：新会话（自然语言任务，不提及工具名）自动加载 `edge-research` Skill 并仅调用 `edge_bg_*` 后台工具（见 `verification/`）。

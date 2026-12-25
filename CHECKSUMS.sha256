@@ -1,14 +1,15 @@
 aca52b9a3d9efcc4455b49fb34470611afb97d6e9cacba5fb585f3716d60d528  ./.gitignore
-45e51cad996ae2fffbe669b40a3c9738e41bfa371e5388ae58be43ec80ed6d69  ./README.md
+aed4fb9da9d603771e0dd804162217222e9a57cde548c5a0e50e9688dfbd8029  ./README.md
+b0d5334f94b41b2381d695f8acaefd52ddc08a3ebaf6a8f93ef22798c4c56561  ./REVISION
 71015c979ccb0fc8a0be7ca0ae83046ab045cdc2c8faa09fb2f0f7e440f9b4a6  ./VERSION
-e587f78997ee8ace7872e033e219432760214f80786e9f78c58a09c8bfa27fbd  ./docs/CHANGELOG.md
-e79250a3ff20d46a8ce0697a59de05bd27f4faa76a5cc9bdccadcb30f3af9f4b  ./docs/CONFIGURATION.md
+cf864cd4d9bccc70bb5d3f7e40c8e6266004fd842e5a6ab41ba0706f1880ee2d  ./docs/CHANGELOG.md
+408424d2b8c7291bd53dab3fb5db8d77537b568678559555a5e489a2b706dda5  ./docs/CONFIGURATION.md
 3b9b3d2846763a1e44d79c84e8669b650f52f7c4f99d881258005cdc3e9e7674  ./docs/INSTALL.md
 f2d4ae60580cf09905463eef0c3cde302c9dcf6aad2407eefafe5bf8d89cb048  ./docs/SECURITY.md
-86aa84467a88a96b0a3689916fd2042a6ca7b1f9844fc01a556a7b921559050c  ./docs/STATUS.md
+7107922bb31dcc3a81fa9ad96724cc4611693967775ec7b74c04d4e242b2db33  ./docs/STATUS.md
 57ce7f2b88fffdc5656ef25fc6c71aa718fff5fc782a718ca8c5f37988788390  ./docs/UNINSTALL-ROLLBACK.md
 4f0955e9c2c441f2c3cf22d710925709a59f3d29bd85d52bdc829b1375293503  ./docs/USAGE.md
-3345fd49c10f5e8323021a3e4a9e8303017dd25dc0559ad698970cd07086f305  ./manifest.json
+9b04a1880109d80a7c4e728886ca336baae7f5a236d24a6e2dc2fd44cf7cb4c6  ./manifest.json
 f64cce384d789e1ffa3cc9daece816f7220a25624bbad4d3a2cdc2358b6aa767  ./plugin/edge-bridge/README.md
 e48228df64dd45913964dd55226fdb524dccbb1087670cdb0d4b8c3e3eac0302  ./plugin/edge-bridge/cordis.patch.yml
 51a62dc0d1d5f913e4bcdd400a210d1b69f0988551a9940c9faef25971ca3cc7  ./plugin/edge-bridge/docs/BROWSER-TOOL-ROUTING.md
@@ -24,7 +25,7 @@ ebee9130235fb578f75f24591da7179ce45553b653a6dbb1e948636de47ba445  ./plugin/edge-
 06e27d411a3c236b3e6a5b5cd5ed3fd865d55a82318627ee6b5752e5ca7b6f0b  ./plugin/edge-bridge/icon.svg
 a85def92742bb4c387abb082fdb45e062dca821d0cf5762cac0c7fcc1361015e  ./plugin/edge-bridge/index.js
 d5392aa91dce38b63d3d8669f6665e2a96fb2997b3f2c9498e6a2e39d8d828e7  ./plugin/edge-bridge/lib/allowlist.js
-85be2dc562b24435dc033721bfa491300b8edda7e07d13a2dd7d59853fb73ea9  ./plugin/edge-bridge/lib/bridge-server.js
+13328ae266136c2e0ff732a5769a9fb866ca9ba2fbfd2d496032128d18dfb995  ./plugin/edge-bridge/lib/bridge-server.js
 7bed8b73740882221d4bb7e5e338197f872bf52e55b5593dcae445536f583f22  ./plugin/edge-bridge/lib/config.js
 46ec1986efd60802f3e08a88717e4fcafa69d96073060381cb41152b9dd51729  ./plugin/edge-bridge/lib/extension-id.js
 5ec761695708bd168f3c7d2e168f38d3dc0f842030923441fd6289baa61050dc  ./plugin/edge-bridge/lib/fetch-service.js
@@ -123,5 +124,6 @@ cf4c7fffcbd2d1301d02422deb4afcbdcfeeaa9d92b1c54aa5d8da19fffd8f16  ./rollback/r57
 b18a49c9e102ad02a167a0b9ab99e653c2e3880c749f5e96dc90a349cd836fc8  ./rollback/r57-0.2.0/edge-bridge/vendor/ws/package.json
 fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f  ./rollback/r57-0.2.0/edge-bridge/vendor/ws/wrapper.mjs
 b79a7315c571c44fbef8f3f2921cb00a14c0919a8958bc212c77b5b36bdc4708  ./skill/edge-research/SKILL.md
+9a1e99a44f11857ff13a4b2759670ab1dded933f295ffea857ed0b2474886ef1  ./verification/edge-bridge-port-reuse-20261225.json
 b33fbcf30ea43a8a868f1dc9e1be4465f8f9c6ad4b178411945ebd9965a15653  ./verification/edge-research-skill-verification.json
 50ac252493fa9ac03cf43e394a302255234ed2bd756dab580ce27289ee649cd7  ./verification/new-session-auto-invocation.json

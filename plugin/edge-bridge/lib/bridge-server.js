@@ -182,11 +182,45 @@ export function createBridgeServer(options = {}) {
     ws.on('error', (e) => { state.lastError = String(e && e.message || e) })
   }
 
+  async function readPersistedPort() {
+    try {
+      const j = JSON.parse(await fs.readFile(serverPath, 'utf8'))
+      const p = Number(j && j.port)
+      return Number.isInteger(p) && p >= 1024 && p <= 65535 ? p : 0
+    } catch { return 0 }
+  }
+  async function listenOn(port) {
+    const wss = new WebSocketServer({ host: '127.0.0.1', port, path: '/ws', maxPayload: 16 * 1024 * 1024 })
+    await new Promise((resolve, reject) => { wss.once('listening', resolve); wss.once('error', reject) })
+    return wss
+  }
+
   async function start() {
     await ensureDir()
     await readTokenFile()
-    const wss = new WebSocketServer({ host: '127.0.0.1', port: Number.isInteger(options.port) ? options.port : 0, path: '/ws', maxPayload: 16 * 1024 * 1024 })
-    await new Promise((resolve, reject) => { wss.once('listening', resolve); wss.once('error', reject) })
+    const explicit = Number.isInteger(options.port) && options.port > 0 ? options.port : 0
+    let wss = null
+    if (explicit) {
+      wss = await listenOn(explicit)
+    } else {
+      const persisted = await readPersistedPort()
+      if (persisted) {
+        for (let attempt = 0; attempt < 8 && !wss; attempt += 1) {
+          try {
+            wss = await listenOn(persisted)
+            log('bridge reusing persisted port ' + persisted)
+          } catch (e) {
+            log('bridge bind failed on persisted port ' + persisted + ' attempt ' + (attempt + 1) + ': ' + String(e && e.message || e))
+            if (e && e.code === 'EADDRINUSE' && attempt < 7) await new Promise((r) => setTimeout(r, 250))
+            else break
+          }
+        }
+      }
+      if (!wss) {
+        wss = await listenOn(0)
+        log('bridge fell back to ephemeral port')
+      }
+    }
     state.wss = wss
     state.port = wss.address().port
     await writePrivate(serverPath, JSON.stringify({ host: '127.0.0.1', port: state.port, pid: process.pid, protocol: PROTOCOL_VERSION, extId: EXTENSION_ID }) + '\n')

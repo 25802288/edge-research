@@ -1,0 +1,19 @@
+{
+ "checkedAt": "2026-12-25",
+ "build": "20261225-r2",
+ "change": "Edge Bridge 0.2.1 port persistence reuse",
+ "syntaxCheck": "PASS (node --check on lib/bridge-server.js)",
+ "isolatedTest": {
+  "firstPort": 50009,
+  "savedPort": 50009,
+  "secondPort": 50009,
+  "reused": true
+ },
+ "liveStatus": {
+  "connected": true,
+  "port": 55092,
+  "extensionVersion": "0.2.1",
+  "lastHelloAt": "2026-12-25T08:49:51.082Z"
+ },
+ "note": "Live port reuse requires one DSH restart to load updated module; isolated unit test validates logic. No secrets included."
+}

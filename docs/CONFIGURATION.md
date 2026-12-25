@@ -11,7 +11,7 @@ backgroundAllowedOps: [search, navigate, read, snapshot, close]
 backgroundTaskTtlMs: 600000                 # 任务 TTL 默认 10 分钟（最大 30 分钟）
 backgroundNavWaitMs: 12000                  # 导航确认等待上限
 ```
-其他项：`port: 0`（随机 loopback 端口）、`maxSnapshotChars: 20000`、`approvalTimeoutMs: 60000`、`readLoadWaitMs: 3000`、`restoreExecTimeoutMs: 15000`。
+其他项：`port: 0`（默认 0 表示优先复用 ~/.dsh/cache/dsh-edge-bridge/server.json 上次端口；无历史或占用重试失败后回退随机 loopback 端口；显式正整数固定该端口）、`maxSnapshotChars: 20000`、`approvalTimeoutMs: 60000`、`readLoadWaitMs: 3000`、`restoreExecTimeoutMs: 15000`。
 - 修改配置后需 `plugin_manager set_bundle` false→true 重载 host；扩展无需重载（catalog 随 hello_ok 下发）。
 - `allowedHosts`（个人共享）与 `backgroundPublicDomains`（后台公开检索）是两套独立范围；登录域单独配置，本轮为空，不读取登录状态/敏感页面。
 

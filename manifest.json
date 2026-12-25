@@ -1,7 +1,7 @@
 {
   "name": "edge-research",
   "version": "0.2.1",
-  "base": "Edge Bridge 0.2.1 (stable, accepted)",
+  "base": "Edge Bridge 0.2.1 (stable, accepted; port-reuse iteration build 20261225-r2)",
   "createdAt": "2026-12-25",
   "skill": {
     "name": "edge-research",
@@ -13,12 +13,17 @@
     "skill": "skill/edge-research",
     "docs": "docs",
     "verification": "verification",
-    "rollback": "rollback/r57-0.2.0"
+    "rollback": "rollback/r57-0.2.0",
+    "revision": "REVISION",
+    "checksums": "CHECKSUMS.sha256",
+    "componentList": "manifest.json"
   },
   "verification": {
     "newSessionAutoInvocation": "PASS",
     "offlineRegression": "PASS",
-    "realEdgeBlindAcceptance": "PASS (3 tasks)"
+    "realEdgeBlindAcceptance": "PASS (3 tasks)",
+    "bridgePortReuse": "PASS (isolated stateDir p1=p2=50009)",
+    "bridgeSyntaxCheck": "PASS (node --check)"
   },
   "excluded": [
     "login info",
@@ -31,5 +36,8 @@
     "deployment-backup*",
     "session files",
     "model credentials"
-  ]
+  ],
+  "build": "20261225-r2",
+  "revision": 2,
+  "packagedAt": "2026-12-25T17:45:00+08:00"
 }

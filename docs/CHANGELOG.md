@@ -1,5 +1,11 @@
 # Changelog · Edge Research
 
+## 0.2.1 build 20261225-r2（2026-12-25 重新封装）
+- 同步 Edge Bridge 0.2.1 端口持久化复用迭代：lib/bridge-server.js 新增 readPersistedPort() / listenOn()；start() 未显式配置端口时优先绑定 ~/.dsh/cache/dsh-edge-bridge/server.json 中上次端口（8 次 x 250ms 重试），仅在仍不可用时回退随机端口。解决 DSH 重启后 host 端口变化、Edge 扩展旧 probePort 长期 disconnected 的问题；扩展后台 alarm 自动按原端口重连，无需人工点击控制页或共享页面。
+- 同步范围：活跃源码 edge-bridge/ -> 本包 plugin/edge-bridge/（扩展源码未改，扩展 ID 与安全边界不变）。
+- 校验：内置 Node --check 通过；隔离 stateDir 单元测试 p1=p2=50009（reused=true）；全包 CHECKSUMS.sha256 与 manifest.json 重建；包说明、组件清单、REVISION 同步。
+- 版本号保持 Edge Research 0.2.1（build 20261225-r2）；原 0.2.1 功能、验收记录与回滚目录保留。
+
 ## 0.2.1（Edge Bridge 0.2.1 稳定版 / Edge Research 0.2.1，2026-12-25）
 - 新增「DSH 后台工作模式」（用户控制页显式两步启用、仅本次会话不持久化）：`edge_bg_start_task/create_tab/search/visit/read/snapshot/close_tab/stop_task/list_tabs` 共 9 个原生后台工具；默认仍 11 工具（`enableBackgroundMode=false` 时不注册）。
 - 任务授权与标签所有权双层绑定；不激活标签、不枚举个人标签、个人标签隔离；公开域六域与登录域分离（登录域本轮空）。
