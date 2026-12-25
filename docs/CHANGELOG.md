@@ -1,5 +1,9 @@
 # Changelog · Edge Research
 
+## 0.2.1 build 20261225-r3（2026-12-25 文档修订）
+- 收录 `docs/Edge桥端口自动对齐迭代记录-20261225.md`：记录端口随机漂移根因、`lib/bridge-server.js` 持久端口复用改动（`readPersistedPort()`/`listenOn()`，8 次 ×250ms 重试后回退）、`node --check` 与隔离 `stateDir` 复用测试（50009→50009）、需重启 DSH 生效及旧端口被占超 2 秒回退随机端口的限制。
+- 本版无代码变更：插件、扩展、Skill、回滚目录与 r2 一致；版本号仍为 0.2.1（build 20261225-r3）。
+
 ## 0.2.1 build 20261225-r2（2026-12-25 重新封装）
 - 同步 Edge Bridge 0.2.1 端口持久化复用迭代：lib/bridge-server.js 新增 readPersistedPort() / listenOn()；start() 未显式配置端口时优先绑定 ~/.dsh/cache/dsh-edge-bridge/server.json 中上次端口（8 次 x 250ms 重试），仅在仍不可用时回退随机端口。解决 DSH 重启后 host 端口变化、Edge 扩展旧 probePort 长期 disconnected 的问题；扩展后台 alarm 自动按原端口重连，无需人工点击控制页或共享页面。
 - 同步范围：活跃源码 edge-bridge/ -> 本包 plugin/edge-bridge/（扩展源码未改，扩展 ID 与安全边界不变）。
