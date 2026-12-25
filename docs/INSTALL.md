@@ -1,4 +1,6 @@
-# Edge Research 0.2.1 · 安装与首次启用
+# Edge Research 0.2.2 · 安装与首次启用
+
+> 版本说明：本包为 Edge Research 0.2.2（build 20261225-r4；封装版本补升）；安装本包的 Skill 后为 0.2.2 版本说明，底层 Edge Bridge 插件与扩展仍为 0.2.1，下文核对扩展版本 0.2.1 为预期值。
 
 ## 0. 前置条件
 - macOS + DeepSeek Harness Desktop（DSH）+ 日常使用的 Microsoft Edge（默认用户 profile，已登录站点可用）。

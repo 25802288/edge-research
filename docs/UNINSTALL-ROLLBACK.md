@@ -1,4 +1,4 @@
-# Edge Research 0.2.1 · 卸载与回滚
+# Edge Research 0.2.2 · 卸载与回滚
 
 ## 1. 仅停用后台模式（保留安装）
 在 DSH Edge Bridge 控制页点击「一键停止后台模式并撤销全部任务」；或在任务内调用 `edge_bg_stop_task`。后台模式不持久化，断开/重载后自动回到关闭状态。
@@ -16,7 +16,7 @@ rm -rf ~/.agents/skills/edge-research
 
 ## 4. 回滚到 0.2.0（R56 试运行版）
 本包 `rollback/r57-0.2.0/` 含 0.2.0 完整源码、`cordis.patch.yml.0.2.0` 与 `ROLLBACK.md`：
-1. 备份当前 0.2.1：`cp -R edge-bridge backup/r57-0.2.1-$(date +%Y%m%d-%H%M%S)`。
+1. 备份当前 0.2.1 插件：`cp -R edge-bridge backup/r57-0.2.1-$(date +%Y%m%d-%H%M%S)`。
 2. `cp -R rollback/r57-0.2.0/edge-bridge/. edge-bridge/` 并 `cp rollback/r57-0.2.0/cordis.patch.yml.0.2.0 edge-bridge/cordis.patch.yml`（恢复 0.2.0 源码与配置；`allowedHosts` 两域、`enableRestore=false`、无后台模式）。
 3. 重载 host：`plugin_manager set_bundle @local/dsh-edge-bridge` false→true。
 4. 日常 Edge `edge://extensions` 重新加载 DSH Edge Bridge（0.2.0）；控制页 Port 填新端口 Connect。

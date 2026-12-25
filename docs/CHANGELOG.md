@@ -1,5 +1,10 @@
 # Changelog · Edge Research
 
+## 0.2.2 build 20261225-r4（2026-12-25 版本补升封装）
+- 按已确定的新版本规则，将能力包版本号由 0.2.1 补升为 0.2.2；本次为封装修订，不是功能迭代。
+- 同步更新能力包 README、VERSION、manifest、docs 标题与 Skill 版本说明到 0.2.2 / build 20261225-r4；`CHECKSUMS.sha256` 重建。
+- 无功能与代码变更：底层 Edge Bridge 插件与扩展继续为 0.2.1（`plugin/edge-bridge/package.json`、`extension/manifest.json` 未改），`edge_status.extensionVersion` 仍为 0.2.1；回滚目录、验证证据与既有验收结论保留。
+
 ## 0.2.1 build 20261225-r3（2026-12-25 文档修订）
 - 收录 `docs/Edge桥端口自动对齐迭代记录-20261225.md`：记录端口随机漂移根因、`lib/bridge-server.js` 持久端口复用改动（`readPersistedPort()`/`listenOn()`，8 次 ×250ms 重试后回退）、`node --check` 与隔离 `stateDir` 复用测试（50009→50009）、需重启 DSH 生效及旧端口被占超 2 秒回退随机端口的限制。
 - 本版无代码变更：插件、扩展、Skill、回滚目录与 r2 一致；版本号仍为 0.2.1（build 20261225-r3）。
@@ -22,4 +27,3 @@
 
 ## 0.2.0 / R56（历史）
 - R56 原生只读收口、隔离真机验收、受控试部署与 B5 验证通过；保留报告 58/59/61/63。
-

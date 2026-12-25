@@ -3,7 +3,7 @@ name: edge-research
 description: 当用户要求用日常 Edge 搜索公开网页、检索新闻/官方文档、读取多个网页正文或结构并整理带来源的调研结果时使用；Edge Research 能力包会在后台创建 DSH 工作区任务标签，自动完成搜索→读取→来源核验→停止清理，用户无需逐页共享或记忆工具名；也用于读取用户已显式只读共享的 Edge 标签页。
 ---
 
-# Edge Research（Edge Bridge 0.2.1 能力包）
+# Edge Research 0.2.2（基于 Edge Bridge 0.2.1 的能力包）
 
 ## 适用场景
 当用户用自然语言提出以下需求时加载本技能，**不要让用户记忆工具名称**：
@@ -46,4 +46,4 @@ description: 当用户要求用日常 Edge 搜索公开网页、检索新闻/官
 
 ## 参考
 - 安装/配置/调用示例/状态检查/卸载回滚见能力包 `docs/` 目录。
-- 版本：Edge Research 0.2.1（Edge Bridge host/extension 0.2.1）。
+- 版本：Edge Research 0.2.2（build 20261225-r4）；底层 Edge Bridge host/extension 0.2.1。

@@ -1,7 +1,7 @@
 {
   "name": "edge-research",
-  "version": "0.2.1",
-  "base": "Edge Bridge 0.2.1 (stable, accepted; port-reuse iteration build 20261225-r2; docs-only revision 20261225-r3 adds port-alignment iteration record)",
+  "version": "0.2.2",
+  "base": "Edge Bridge 0.2.1 (stable, accepted; port-reuse iteration build 20261225-r2; docs-only revision 20261225-r3 adds port-alignment iteration record; packaging revision build 20261225-r4 bumps the Edge Research capability package to 0.2.2 without changing Edge Bridge code)",
   "createdAt": "2026-12-25",
   "skill": {
     "name": "edge-research",
@@ -37,7 +37,7 @@
     "session files",
     "model credentials"
   ],
-  "build": "20261225-r3",
-  "revision": 3,
-  "packagedAt": "2026-12-25T18:06:00+08:00"
+  "build": "20261225-r4",
+  "revision": 4,
+  "packagedAt": "2026-12-25T20:02:30+08:00"
 }

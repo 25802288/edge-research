@@ -1,4 +1,4 @@
-# Edge Research 0.2.1 · 配置与安全边界
+# Edge Research 0.2.2 · 配置与安全边界
 
 ## 1. 插件配置（`plugin/edge-bridge/cordis.patch.yml`）
 ```yaml

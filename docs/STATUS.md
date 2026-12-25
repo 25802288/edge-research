@@ -1,4 +1,6 @@
-# Edge Research 0.2.1 · 状态检查
+# Edge Research 0.2.2 · 状态检查
+
+> 版本说明：本能力包为 Edge Research 0.2.2（build 20261225-r4），仅封装版本补升；底层插件与扩展仍为 Edge Bridge 0.2.1，下文 `extensionVersion=0.2.1` 为预期值。
 
 ## 运行状态检查（只读）
 在 DSH 中调用 `edge_status`，关注：

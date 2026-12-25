@@ -1,4 +1,4 @@
-# Edge Research 0.2.1 · 调用示例与流程
+# Edge Research 0.2.2 · 调用示例与流程
 
 ## 自然语言示例（用户无需记忆工具名）
 1. 「用 Edge 帮我查一下 IANA 关于示例域名的官方说明，并对比 example.com 和 example.org 的正文与链接，附来源。」

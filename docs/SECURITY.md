@@ -1,4 +1,4 @@
-# Edge Research 0.2.1 · 安全边界与排除项
+# Edge Research 0.2.2 · 安全边界与排除项
 
 - 公开检索范围仅六域：`bing.com`、`example.com`、`example.org`、`iana.org`、`zstu.edu.cn`、`learn.microsoft.com`（及任务所需子域）；禁止 `*` 通配、IP、localhost、userinfo、非 80/443 端口、内部页面。
 - 登录域本轮为空（`backgroundLoginDomains=[]`），不实施登录状态读取及敏感页面操作；`BG_SENSITIVE_PATH_RE`/`BG_SENSITIVE_QUERY_KEYS` 与 `BG_SAFETY_EXPR` 拒绝登录/账户/私密/密码页，不提取个人登录信息。
