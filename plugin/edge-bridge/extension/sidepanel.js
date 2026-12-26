@@ -186,7 +186,8 @@ function renderBgMode(bg) {
     for (const d of pub) {
       const lab = document.createElement('label')
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'bgDomain'; cb.value = d; cb.checked = true
-      lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + d + ' ')); checks.appendChild(lab)
+      const labelText = d === '*' ? '所有公开网站（*，不含登录/账户/支付页）' : d
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + labelText + ' ')); checks.appendChild(lab)
     }
     checks.dataset.built = JSON.stringify(pub)
   }

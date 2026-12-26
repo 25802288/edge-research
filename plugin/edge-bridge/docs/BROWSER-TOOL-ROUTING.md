@@ -22,7 +22,7 @@ Desktop interaction (Computer Use, screenshots, simulated keyboard/mouse) is onl
 
 `edge_restore` is default-OFF (host `enableRestore: false`; extension control-page two-step opt-in, non-persistent) and only for isolated fixtures. Manual control-page restore remains the daily path. It refuses TAB_DISCARDED, consumes the read lease at dispatch without aborting itself, activates once under a single execution deadline, reports SUCCEEDED only after observing the same target `active === true && pageState === 'READY'`, and reports EXECUTION_UNKNOWN (isolated, retryAllowed=false) otherwise.
 
-## R57 background work mode (0.2.1)
+## R57 background work mode (0.2.2)
 
 For public-information tasks (search → read → multi-source summary) when the user has enabled DSH background work mode in the control page, use the native background tools:
 1. `edge_bg_start_task` → taskId (scope is fixed by user-enabled public domains/ops; model cannot widen it).

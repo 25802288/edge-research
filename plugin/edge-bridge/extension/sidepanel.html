@@ -52,9 +52,9 @@
 
   <section>
     <h2>2b · 临时后台抓取（fetch）</h2>
-    <label><input id="fetchenabled" type="checkbox"> 允许 DSH 为白名单站点创建临时后台标签页（fetch）</label>
+    <label><input id="fetchenabled" type="checkbox"> 允许 DSH 为允许的站点创建临时后台标签页（fetch）</label>
     <p id="fetchmsg" class="msg"></p>
-    <p class="hint">默认关闭。仅当目标 URL 及最终 URL 都在允许列表（allowedHosts）内且本开关开启时，DSH 才会新开后台标签页抓取；临时标签页以只读 ephemeral lease（owner = bridge-fetch）出现在共享列表与宿主 tabs.list 中，完成后自动关闭。关闭本开关或点 Stop 会立即中止在途抓取并关闭临时标签页；allowedHosts 为空时不能开启。</p>
+    <p class="hint">默认关闭。仅当目标 URL 及最终 URL 都在允许列表（allowedHosts）内且本开关开启时，DSH 才会新开后台标签页抓取；允许列表为 <code>*</code> 时代表任意公开 HTTP(S) 站点，但仍拦截登录/账户/支付类页面、localhost/私有域名/IP 与非 80/443 端口。临时标签页以只读 ephemeral lease（owner = bridge-fetch）出现在共享列表与宿主 tabs.list 中，完成后自动关闭。关闭本开关或点 Stop 会立即中止在途抓取并关闭临时标签页；allowedHosts 为空时不能开启。</p>
     <pre id="fetchstate" class="msg">—</pre>
   </section>
 
@@ -80,7 +80,7 @@
 
   <section>
     <h2>R57 · DSH 后台工作模式</h2>
-    <p class="hint">仅在用户明确启用后生效（仅本次浏览器会话，不持久化）。后台模式只管理由 DSH 任务在「DSH 工作区」标签组内创建并标记所有权的任务标签；不会把个人标签纳入工作组，也不会枚举/读取个人标签。公开检索域与登录域分开授权（本轮登录域留空，不读取登录状态）。</p>
+    <p class="hint">仅在用户明确启用后生效（仅本次浏览器会话，不持久化）。后台模式只管理由 DSH 任务在「DSH 工作区」标签组内创建并标记所有权的任务标签；不会把个人标签纳入工作组，也不会枚举/读取个人标签。公开检索域与登录域分开授权：勾选「所有公开网站（*）」即允许任意公开 HTTP(S) 站点，仍拦截登录/账户/支付类页面、localhost/私有域名/IP 与非 80/443 端口；登录域留空，不读取登录状态。</p>
     <div id="bgModeState" class="msg">—</div>
     <div id="bgDomainChecks"></div>
     <button id="enableBgMode">启用 DSH 后台工作模式（仅本次会话）</button>

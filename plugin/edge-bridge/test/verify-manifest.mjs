@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { extensionIdFromManifestKey } from '../lib/extension-id.js'
-import { hostInAllowList } from '../lib/allowlist.js'
+import { hostInAllowList, urlAllowedInScope } from '../lib/allowlist.js'
 import { scanExtensionScripts } from './check-asi.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -47,7 +47,7 @@ ok('package type module + dsh.bundle.patch', pkg.type === 'module' && pkg.dsh &&
 
 const patch = read('cordis.patch.yml')
 ok('cordis patch inserts dsh-edge-bridge', patch.includes('id: dsh-edge-bridge') && patch.includes("name: '@local/dsh-edge-bridge'"))
-ok('cordis patch allowedHosts = explicit trial domains example.com/example.org (no wildcard)', /allowedHosts:\s*\n\s*-\s*example\.com\s*\n\s*-\s*example\.org/.test(patch) && !patch.includes('- "*"'))
+ok('cordis patch allowedHosts and backgroundPublicDomains = * (all public websites)', /allowedHosts:\s*\n\s*-\s*'\*'/.test(patch) && /backgroundPublicDomains:\s*\n\s*-\s*'\*'/.test(patch))
 ok('cordis patch enableRestore false (restore candidate default OFF in trial)', /enableRestore:\s*false/.test(patch))
 
 ok('allowlist: cnki.net exact', hostInAllowList('cnki.net', ['cnki.net', '*.cnki.net']) === true)
@@ -55,7 +55,10 @@ ok('allowlist: www.cnki.net via wildcard', hostInAllowList('www.cnki.net', ['cnk
 ok('allowlist: evilcnki.net rejected', hostInAllowList('evilcnki.net', ['cnki.net', '*.cnki.net']) === false)
 ok('allowlist: cnki.net.evil.com rejected', hostInAllowList('cnki.net.evil.com', ['cnki.net', '*.cnki.net']) === false)
 ok('allowlist: empty list rejects all', hostInAllowList('cnki.net', []) === false)
-ok('allowlist: * allows any host', hostInAllowList('example.com', ['*']) === true && hostInAllowList('cnki.net', ['*']) === true)
+ok('allowlist: * allows public hosts only (rejects localhost/IP/private)', hostInAllowList('example.com', ['*']) === true && hostInAllowList('cnki.net', ['*']) === true && hostInAllowList('localhost', ['*']) === false && hostInAllowList('127.0.0.1', ['*']) === false && hostInAllowList('printer.local', ['*']) === false)
+ok('scope: * allows public http(s) only, blocks local/IP/ports/userinfo', urlAllowedInScope('https://www.bbc.com/news', ['*']) === true && urlAllowedInScope('http://localhost:8080/x', ['*']) === false && urlAllowedInScope('http://127.0.0.1/x', ['*']) === false && urlAllowedInScope('https://foo.local/x', ['*']) === false && urlAllowedInScope('https://example.com:8080/x', ['*']) === false && urlAllowedInScope('https://user:pass@example.com/x', ['*']) === false)
+ok('scope: * blocks login/account/payment-like paths and sensitive query keys', urlAllowedInScope('https://example.com/login', ['*']) === false && urlAllowedInScope('https://example.com/account/settings', ['*']) === false && urlAllowedInScope('https://example.com/payment', ['*']) === false && urlAllowedInScope('https://example.com/?token=abc', ['*']) === false && urlAllowedInScope('https://example.com/article?id=1', ['*']) === true)
+ok('scope: explicit allowlist keeps historical host-only behaviour', urlAllowedInScope('https://example.com/?token=abc', ['example.com']) === true && urlAllowedInScope('https://evil.example/article', ['example.com']) === false)
 
 const asiHazards = scanExtensionScripts(ext)
 ok('ASI hazard scan over extension/*.js: no closing token followed by ( [ ` + - /', asiHazards.length === 0)

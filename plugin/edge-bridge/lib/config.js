@@ -18,12 +18,16 @@ export const DEFAULT_CONFIG = Object.freeze({
 })
 
 const BG_OPS = ['search', 'navigate', 'read', 'snapshot', 'close']
-function normDomains(v) {
+function normDomains(v, allowWildcard = false) {
   if (!Array.isArray(v)) return []
   const out = []
   for (const raw of v) {
     const d = String(raw || '').trim().toLowerCase().replace(/\.$/, '')
-    if (!d || d === '*' || d.startsWith('*.')) continue
+    if (!d || d.startsWith('*.')) continue
+    if (d === '*') {
+      if (allowWildcard && !out.includes('*')) out.push('*')
+      continue
+    }
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d)) continue
     if (!out.includes(d)) out.push(d)
   }
@@ -40,7 +44,7 @@ export function normalizeConfig(config = {}) {
     enableRestore: config.enableRestore === true,
     restoreExecTimeoutMs: Number.isInteger(config.restoreExecTimeoutMs) ? Math.max(1000, Math.min(config.restoreExecTimeoutMs, 30000)) : DEFAULT_CONFIG.restoreExecTimeoutMs,
     enableBackgroundMode: config.enableBackgroundMode === true,
-    backgroundPublicDomains: normDomains(config.backgroundPublicDomains),
+    backgroundPublicDomains: normDomains(config.backgroundPublicDomains, true),
     backgroundLoginDomains: normDomains(config.backgroundLoginDomains),
     backgroundAllowedOps: Array.isArray(config.backgroundAllowedOps) ? Array.from(new Set(config.backgroundAllowedOps.filter((o) => BG_OPS.includes(o)))) : [...DEFAULT_CONFIG.backgroundAllowedOps],
     backgroundTaskTtlMs: Number.isInteger(config.backgroundTaskTtlMs) ? Math.max(1000, Math.min(config.backgroundTaskTtlMs, 1800000)) : DEFAULT_CONFIG.backgroundTaskTtlMs,

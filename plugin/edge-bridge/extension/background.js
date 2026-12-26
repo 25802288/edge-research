@@ -148,7 +148,7 @@ const LEASE_DIAG_TIMEOUT_MS = 400
 function leaseAuthorized(l) {
   if (!l || runtime.leases.get(l.tabId) !== l) return false
   if (!runtime.helloOk || !runtime.ws || runtime.ws.readyState !== 1) return false
-  try { const u = new URL(l.url); if (l.ephemeral === true && u.protocol === 'about:') return true; return /^https?:$/.test(u.protocol) && hostAllowed(u.hostname) } catch { return false }
+  try { const u = new URL(l.url); if (l.ephemeral === true && u.protocol === 'about:') return true; return allowedFetchUrl(l.url) } catch { return false }
 }
 
 async function leaseList() {
@@ -1043,13 +1043,7 @@ async function evaluate(tabId, stage, expression, ms) {
   return r.result.value
 }
 function checkSite(t) {
-    const u = new URL(t.url)
-    const h = u.hostname.toLowerCase().replace(/\.$/, '')
-    if (!/^https?:$/.test(u.protocol) || !runtime.allowedHosts.some(raw => {
-      const p = String(raw).trim().toLowerCase().replace(/\.$/, '')
-      if (p === '*') return true
-      return p.startsWith('*.') ? h.endsWith(p.slice(1)) : h === p
-    })) throw failure('HOST_NOT_ALLOWED')
+    if (!allowedFetchUrl(t.url)) throw failure('HOST_NOT_ALLOWED')
     if (t.incognito) throw failure('PRIVATE_TAB')
 }
 // R56: lifecycle states are READY / TAB_FROZEN / TAB_DISCARDED / TAB_LOADING, or 'unknown' when the browser omits fields.
@@ -1148,19 +1142,49 @@ async function collect(tabId, method, params) {
   } finally { busy.delete(tabId) }
 }
 
+function isPublicHost(host) {
+  const h = String(host || '').trim().toLowerCase().replace(/\.$/, '')
+  if (!h || h.length > 253 || h.includes(':') || h.startsWith('.') || h.endsWith('.')) return false
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return false
+  const blocked = ['local', 'localhost', 'localdomain', 'internal', 'intranet', 'lan', 'home', 'arpa', 'corp', 'private']
+  if (blocked.some((s) => h === s || h.endsWith('.' + s))) return false
+  const labels = h.split('.')
+  if (labels.length < 2) return false
+  if (!labels.every((l) => l.length >= 1 && l.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(l))) return false
+  if (!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(labels[labels.length - 1])) return false
+  return true
+}
+function sensitiveTargetReason(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || ''))
+    if (BG_SENSITIVE_PATH_RE.test(u.pathname)) return 'path'
+    for (const k of u.searchParams.keys()) { if (BG_SENSITIVE_QUERY_KEYS.has(k.toLowerCase())) return 'query:' + k }
+    return ''
+  } catch { return 'invalid' }
+}
 function hostAllowed(host) {
   const h = String(host || '').toLowerCase().replace(/\.$/, '')
   if (!h) return false
   return runtime.allowedHosts.some(raw => {
     const p = String(raw).trim().toLowerCase().replace(/\.$/, '')
     if (!p) return false
-    if (p === '*') return true
+    if (p === '*') return isPublicHost(h)
     if (p.startsWith('*.')) { const suffix = p.slice(1); return h.endsWith(suffix) && h.length > suffix.length }
     return h === p
   })
 }
 function allowedFetchUrl(u) {
-  try { const x = new URL(u); return /^https?:$/.test(x.protocol) && hostAllowed(x.hostname) } catch { return false }
+  try {
+    const x = new URL(u)
+    if (!/^https?:$/.test(x.protocol)) return false
+    const wildcard = runtime.allowedHosts.some((raw) => String(raw).trim().toLowerCase().replace(/\.$/, '') === '*')
+    if (!wildcard) return hostAllowed(x.hostname)
+    if (x.username || x.password) return false
+    if (x.port && x.port !== '80' && x.port !== '443') return false
+    const h = x.hostname.toLowerCase().replace(/\.$/, '')
+    if (!isPublicHost(h)) return false
+    return !sensitiveTargetReason(u)
+  } catch { return false }
 }
 function abortFetchTaskForTab(tabId, code, detail) {
   for (const task of Array.from(runtime.fetchTasks.values())) {
@@ -1198,7 +1222,7 @@ async function fetchHtmlForUrl(params) {
   if (!Array.isArray(runtime.allowedHosts) || runtime.allowedHosts.length === 0) throw failure('ALLOWLIST_EMPTY', 'allowedHosts is empty; fetch requires a non-empty allowlist')
   let u
   try { u = new URL(url) } catch { throw failure('INVALID_URL', 'invalid url') }
-  if (!/^https?:$/.test(u.protocol) || !hostAllowed(u.hostname)) throw failure('HOST_NOT_ALLOWED', 'host is not in allowedHosts: ' + u.hostname)
+  if (!allowedFetchUrl(url)) throw failure('HOST_NOT_ALLOWED', 'url is not allowed by allowedHosts: ' + u.hostname)
   const timeoutMs = Math.max(200, Math.min(Number(params.timeoutMs) || 30000, 60000))
   const maxBytes = Math.max(1, Math.min(Number(params.maxBytes) || 2000000, 16 * 1024 * 1024))
   const deadline = Date.now() + timeoutMs
@@ -2159,11 +2183,15 @@ const BG_SENSITIVE_QUERY_KEYS = new Set(['password','passwd','pwd','token','acce
 const BG_SAFETY_EXPR = "(() => { const pw = !!document.querySelector('input[type=password]'); const title = String(document.title || ''); const txt = (title + ' ' + String(location.pathname || '')).toLowerCase(); const sens = pw || /(^|\\s)(sign in|log in|登录|账号登录|账户登录|用户登录|forgot password|reset password)(\\s|$|-|·)/.test(txt); return { hasPasswordField: pw, sensitive: sens }; })()"
 const BG_SEARCH_EXPR = "(() => { /*dsh-bg-search*/ const out = []; const seen = new Set(); const nodes = Array.from(document.querySelectorAll('#b_results li.b_algo h2 a, #b_results li.b_algo a[href], ol#b_results li h2 a')); for (const a of nodes) { const href = a.href || ''; const title = String(a.innerText || a.textContent || '').trim(); if (!href || !/^https?:/i.test(href) || !title) continue; if (seen.has(href)) continue; seen.add(href); const li = a.closest('li'); const p = li ? li.querySelector('.b_caption p, .b_snippet, p') : null; const snippet = p ? String(p.innerText || p.textContent || '').trim().slice(0, 300) : ''; out.push({ title: title.slice(0, 200), href, snippet }); if (out.length >= 12) break; } return { url: location.href, title: document.title, results: out }; })()"
 function bgSleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
-function bgNormDomains(list) {
+function bgNormDomains(list, allowWildcard = false) {
   const out = []
   for (const raw of Array.isArray(list) ? list : []) {
     const d = String(raw || '').trim().toLowerCase().replace(/\.$/, '')
-    if (!d || d === '*' || d.startsWith('*.')) continue
+    if (!d || d.startsWith('*.')) continue
+    if (d === '*') {
+      if (allowWildcard && !out.includes('*')) out.push('*')
+      continue
+    }
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d)) continue
     if (!out.includes(d)) out.push(d)
   }
@@ -2172,7 +2200,7 @@ function bgNormDomains(list) {
 function bgHostMatches(hostname, domains) {
   const h = String(hostname || '').trim().toLowerCase().replace(/\.$/, '')
   if (!h) return false
-  return domains.some((d) => h === d || h.endsWith('.' + d))
+  return domains.some((d) => d === '*' ? isPublicHost(h) : (h === d || h.endsWith('.' + d)))
 }
 function bgUrlAllowed(rawUrl, domains) {
   try {
@@ -2303,13 +2331,14 @@ function bgScheduleExpiry(task) {
 }
 async function bgEnableMode(domainsIn, opsIn) {
   const catalog = runtime.bgCatalog
-  const pub = bgNormDomains(catalog.publicDomains)
+  const pub = bgNormDomains(catalog.publicDomains, true)
   const login = bgNormDomains(catalog.loginDomains)
   const allowedOps = Array.isArray(catalog.allowedOps) && catalog.allowedOps.length ? catalog.allowedOps.filter((o) => ['search','navigate','read','snapshot','close'].includes(o)) : ['search','navigate','read','snapshot','close']
-  const domains = bgNormDomains(domainsIn)
+  const domains = bgNormDomains(domainsIn, true)
   if (!domains.length) throw failure('BG_SCOPE_EMPTY', 'BG_SCOPE_EMPTY: at least one public domain must be authorized')
-  if (domains.some((d) => login.includes(d))) throw failure('BG_LOGIN_SCOPE_DENIED', 'BG_LOGIN_SCOPE_DENIED: login-site domains are a separate scope and are not supported in this round')
-  if (domains.some((d) => !pub.includes(d))) throw failure('BG_SCOPE_DENIED', 'BG_SCOPE_DENIED: requested domain is not in the host-provided public background catalog')
+  const inLogin = (d) => login.some((l) => d === l || d.endsWith('.' + l))
+  if ((login.length && domains.includes('*')) || domains.some(inLogin)) throw failure('BG_LOGIN_SCOPE_DENIED', 'BG_LOGIN_SCOPE_DENIED: login-site domains are a separate scope and are not supported in this round')
+  if (domains.some((d) => d === '*' ? !pub.includes('*') : (pub.includes('*') ? !isPublicHost(d) : !pub.includes(d)))) throw failure('BG_SCOPE_DENIED', 'BG_SCOPE_DENIED: requested domain is not in the host-provided public background catalog')
   const ops = Array.isArray(opsIn) && opsIn.length ? Array.from(new Set(opsIn.filter((o) => allowedOps.includes(o)))) : [...allowedOps]
   if (!ops.length) throw failure('BG_SCOPE_EMPTY', 'BG_SCOPE_EMPTY: at least one operation must be authorized')
   // reconfiguration is a scope reduction/change: revoke all existing tasks first
@@ -2326,11 +2355,14 @@ async function bgTaskStart(params) {
   if (runtime.bgTasks.size >= BG_MAX_TASKS) throw failure('BG_TASK_LIMIT', 'BG_TASK_LIMIT: maximum concurrent background tasks reached (' + BG_MAX_TASKS + ')')
   const hostSessionId = String(params.hostSessionId || '')
   if (!hostSessionId) throw failure('BG_TASK_FORBIDDEN', 'BG_TASK_FORBIDDEN: hostSessionId is required')
-  const domains = bgNormDomains(params.domains)
+  const domains = bgNormDomains(params.domains, true)
   const ops = Array.isArray(params.ops) ? params.ops : []
   const login = bgNormDomains(runtime.bgCatalog.loginDomains)
-  const pub = bgNormDomains(runtime.bgCatalog.publicDomains)
-  if (!domains.length || domains.some((d) => !runtime.bgMode.allowedDomains.includes(d) || !pub.includes(d) || login.includes(d))) throw failure('BG_SCOPE_DENIED', 'BG_SCOPE_DENIED: task scope exceeds the user-enabled background mode scope')
+  const pub = bgNormDomains(runtime.bgCatalog.publicDomains, true)
+  const modeDomains = bgNormDomains(runtime.bgMode.allowedDomains, true)
+  const inLogin = (d) => login.some((l) => d === l || d.endsWith('.' + l))
+  const inScope = (d, list) => list.includes('*') ? isPublicHost(d) : list.includes(d)
+  if (!domains.length || domains.some((d) => d === '*' ? !(modeDomains.includes('*') && pub.includes('*') && login.length === 0) : (!isPublicHost(d) || inLogin(d) || !inScope(d, modeDomains) || !inScope(d, pub)))) throw failure('BG_SCOPE_DENIED', 'BG_SCOPE_DENIED: task scope exceeds the user-enabled background mode scope')
   if (!ops.length || ops.some((o) => !runtime.bgMode.allowedOps.includes(o))) throw failure('BG_SCOPE_DENIED', 'BG_SCOPE_DENIED: task operations exceed the user-enabled background mode scope')
   const ttlMs = Math.max(BG_TASK_TTL_MIN_MS, Math.min(Number(params.ttlMs) || 600000, BG_TASK_TTL_MAX_MS))
   const task = { taskId, hostSessionId, allowedDomains: domains, allowedOps: Array.from(new Set(ops)), expiresAt: Date.now() + ttlMs, createdAt: now(), status: 'active', cancelled: false, epoch: crypto.randomUUID(), tabIds: new Set(), abortPromise: null, rejectAbort: null, expiryTimer: null }

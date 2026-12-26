@@ -1,0 +1,63 @@
+{
+  "name": "edge-research-wildcard-scope-regression",
+  "version": "0.2.3",
+  "build": "20261226-r5",
+  "date": "2026-12-26",
+  "scope": {
+    "allowedHosts": ["*"],
+    "backgroundPublicDomains": ["*"],
+    "backgroundLoginDomains": [],
+    "allowedOps": ["search", "navigate", "read", "snapshot", "close"]
+  },
+  "node": "$HOME/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node",
+  "commands": [
+    {
+      "command": "node --check on modified JS files",
+      "files": [
+        "lib/allowlist.js",
+        "lib/config.js",
+        "lib/fetch-service.js",
+        "lib/tools.js",
+        "extension/background.js",
+        "extension/sidepanel.js",
+        "test/verify-manifest.mjs",
+        "test/wildcard-selftest.mjs"
+      ],
+      "result": "PASS"
+    },
+    {
+      "command": "node test/verify-manifest.mjs",
+      "result": "PASS",
+      "detail": "PHASE0_VERIFY_OK 56 checks (final rerun after r5 version and documentation edits)"
+    },
+    {
+      "command": "node test/r56-selftest.mjs",
+      "result": "PASS",
+      "detail": "R56_SELFTEST_OK checks=43"
+    },
+    {
+      "command": "node test/r57-selftest.mjs",
+      "result": "PASS",
+      "detail": "R57_SELFTEST_OK checks=21 (legacy explicit six-domain config still behaves the same)"
+    },
+    {
+      "command": "node test/wildcard-selftest.mjs",
+      "result": "PASS",
+      "detail": "WILDCARD_SELFTEST_OK checks=8"
+    }
+  ],
+  "checks": [
+    "W1 config/allowlist: wildcard preserved for public domains only; explicit allowlist compatibility kept; local/IP/private/userinfo/non-80-443/sensitive targets blocked",
+    "W2 control-page enable: domains=[\"*\"] accepted with wildcard host catalog; mode scope recorded as [\"*\"]",
+    "W3 wildcard background: task scope [\"*\"]; arbitrary public visit/read works; search returns arbitrary public domains as allowed and localhost as not allowed",
+    "W4 wildcard denials at host and extension: login/account/query token -> BG_SENSITIVE_TARGET_DENIED; localhost/IP/private/port/userinfo/internal scheme -> BG_NAV_TARGET_DENIED; direct extension RPC cannot bypass",
+    "W5 wildcard personal tabs: arbitrary public tab can be shared, listed and read; login/private tabs cannot be shared even if a lease is injected; host filters and re-validates against allowedHosts",
+    "W6 edge-fetch service: wildcard allows arbitrary public http(s) 80/443; login/account/token/local/IP/private/nonstandard-port/userinfo denied before extension request"
+  ],
+  "notRun": [
+    "real Edge extension reload and live edge_status check for r5",
+    "real-edge blind acceptance or live web browsing with r5",
+    "phase2-selftest, phase1-selftest, phase1-tools-selftest, check-asi, fetch-link-selftest, background-import (historical baseline commands; not rerun in r5)"
+  ],
+  "evidence": "Offline regression run in a staging copy of the package before packaging; test output logs were /tmp/er-r5-wildcard.log, /tmp/er-r5-r56.log, /tmp/er-r5-r57.log, /tmp/er-r5-verify.log on the build host."
+}

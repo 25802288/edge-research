@@ -5,7 +5,7 @@ import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { hostInAllowList, hostFromUrl } from './allowlist.js'
+import { hostFromUrl, isPublicHost, urlAllowedInScope } from './allowlist.js'
 
 const OUTPUT = { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: String(value) }] }
 
@@ -281,7 +281,7 @@ export function buildToolSpecs(server, cfg, ready) {
           rec.executionStatus = WRITE_STATUS.UNKNOWN; rec.reason = 'LEASE_CHANGED'; rec.stage = 'POSTCHECK'; hostQuarantine.add(opId)
           throw writeError('LEASE_CHANGED', 'page url changed during write (post-check)', { opId, approvalId, executionStatus: rec.executionStatus, reasonCode: rec.reason, transportStatus: 'OK', stage: rec.stage, hostSessionId, extSessionId, evidence: { source: 'host_postcheck', extSessionId } })
         }
-      } else if (!hostInAllowList(hostFromUrl(data.url), allowedHosts)) {
+      } else if (!urlAllowedInScope(data.url, allowedHosts)) {
         rec.executionStatus = WRITE_STATUS.UNKNOWN; rec.reason = 'FINAL_URL_NOT_ALLOWED'; rec.stage = 'POSTCHECK'; hostQuarantine.add(opId)
         throw writeError('FINAL_URL_NOT_ALLOWED', 'final url host is not in allowedHosts (post-check)', { opId, approvalId, executionStatus: rec.executionStatus, reasonCode: rec.reason, transportStatus: 'OK', stage: rec.stage, hostSessionId, extSessionId, evidence: { source: 'host_postcheck', extSessionId } })
       }
@@ -339,24 +339,28 @@ export function buildToolSpecs(server, cfg, ready) {
       }
       throw new Error('TAB_NOT_SHARED: tab ' + tabId + ' is not shared by the user. Share it from the DSH Edge Bridge control page.')
     }
-    if (!hostInAllowList(hostFromUrl(tab.url), allowedHosts)) throw new Error('HOST_NOT_ALLOWED: host of tab ' + tabId + ' is not in allowedHosts')
+    if (!urlAllowedInScope(tab.url, allowedHosts)) throw new Error('HOST_NOT_ALLOWED: url of tab ' + tabId + ' is not allowed by allowedHosts')
     return tab
   }
 
   // ===================== R57: DSH background work mode (host side) =====================
   const bgEnabled = cfg.enableBackgroundMode === true
-  const bgNormDomains = (v) => {
+  const bgNormDomains = (v, allowWildcard = false) => {
     if (!Array.isArray(v)) return []
     const out = []
     for (const raw of v) {
       const d = String(raw || '').trim().toLowerCase().replace(/\.$/, '')
-      if (!d || d === '*' || d.startsWith('*.')) continue
+      if (!d || d.startsWith('*.')) continue
+      if (d === '*') {
+        if (allowWildcard && !out.includes('*')) out.push('*')
+        continue
+      }
       if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d)) continue
       if (!out.includes(d)) out.push(d)
     }
     return out
   }
-  const bgPublicDomains = bgNormDomains(cfg.backgroundPublicDomains)
+  const bgPublicDomains = bgNormDomains(cfg.backgroundPublicDomains, true)
   const bgLoginDomains = bgNormDomains(cfg.backgroundLoginDomains)
   const BG_ALL_OPS = ['search', 'navigate', 'read', 'snapshot', 'close']
   const bgAllowedOps = Array.isArray(cfg.backgroundAllowedOps) ? Array.from(new Set(cfg.backgroundAllowedOps.filter((o) => BG_ALL_OPS.includes(o)))) : [...BG_ALL_OPS]
@@ -367,7 +371,7 @@ export function buildToolSpecs(server, cfg, ready) {
   function bgHostAllowed(host, domains) {
     const h = String(host || '').trim().toLowerCase().replace(/\.$/, '')
     if (!h) return false
-    return domains.some((d) => h === d || h.endsWith('.' + d))
+    return domains.some((d) => d === '*' ? isPublicHost(h) : (h === d || h.endsWith('.' + d)))
   }
   const BG_SENSITIVE_PATH_RE = /(?:^|\/)(?:login|log-in|signin|sign-in|signout|sign-out|logout|log-out|register|signup|sign-up|account|accounts|account-settings|user|users|profile|profiles|settings|preferences|password|passwd|reset-password|forgot-password|security|privacy|wallet|billing|payment|payments|checkout|cart|orders|messages|inbox|notifications|oauth|oauth2|authorize|auth|sso|passport|member|members|personal|admin|console|dashboard|my)(?:\/|$|\.)/i
   const BG_SENSITIVE_QUERY_KEYS = new Set(['password','passwd','pwd','token','access_token','id_token','refresh_token','auth','authorization','ticket','sso','oauth','session','sessionid','jsessionid','phpsessid','signature','sig','secret','client_secret','code'])
@@ -445,9 +449,17 @@ export function buildToolSpecs(server, cfg, ready) {
           if (!mode || mode.enabled !== true) { bgTasks.clear(); throw bgFail('BG_MODE_DISABLED', 'DSH background work mode is disabled; enable it explicitly in the extension control page first') }
           if (Array.isArray(mode.tasks)) { const live = new Set(mode.tasks.map((t) => t.taskId)); for (const id of Array.from(bgTasks.keys())) { if (!live.has(id)) bgTasks.delete(id) } }
           if (bgTasks.size >= BG_MAX_TASKS) throw bgFail('BG_TASK_LIMIT', 'maximum concurrent background tasks reached (' + BG_MAX_TASKS + ')')
-          const modeDomains = bgNormDomains(mode.allowedDomains)
+          const modeDomains = bgNormDomains(mode.allowedDomains, true)
           const modeOps = Array.isArray(mode.allowedOps) ? mode.allowedOps : []
-          const domains = bgPublicDomains.filter((d) => modeDomains.includes(d))
+          const hostWild = bgPublicDomains.includes('*')
+          const modeWild = modeDomains.includes('*')
+          if (modeWild && bgLoginDomains.length) throw bgFail('BG_LOGIN_SCOPE_DENIED', 'login-site domains are a separate scope; public "*" cannot be combined with login domains')
+          let domains = []
+          if (hostWild && modeWild) domains = ['*']
+          else if (hostWild) domains = modeDomains.filter((d) => d !== '*' && isPublicHost(d))
+          else if (modeWild) domains = bgPublicDomains.filter((d) => d !== '*' && isPublicHost(d))
+          else domains = bgPublicDomains.filter((d) => modeDomains.includes(d))
+          if (modeWild) domains = domains.filter((d) => d === '*' || !bgLoginDomains.some((l) => d === l || d.endsWith('.' + l)))
           const ops = bgAllowedOps.filter((o) => modeOps.includes(o))
           if (!domains.length) throw bgFail('BG_SCOPE_EMPTY', 'no overlap between host public domains and the user-enabled background scope')
           if (!ops.length) throw bgFail('BG_SCOPE_EMPTY', 'no overlap between host allowed ops and the user-enabled background scope')
@@ -609,7 +621,7 @@ export function buildToolSpecs(server, cfg, ready) {
         await ready
         const r = await server.request('tabs.list', {})
         const tabs = Array.isArray(r && r.tabs) ? r.tabs : Array.isArray(r) ? r : []
-        const allowed = tabs.filter((t) => hostInAllowList(hostFromUrl(t.url), allowedHosts))
+        const allowed = tabs.filter((t) => urlAllowedInScope(t.url, allowedHosts))
         const dropped = Array.isArray(r && r.dropped) ? r.dropped.filter((d) => d && Number.isInteger(Number(d.tabId)) && typeof d.code === 'string').map((d) => ({ tabId: Number(d.tabId), code: d.code, at: d.at || null })) : []
         server.audit({ action: 'edge_tabs', count: allowed.length })
         return JSON.stringify({ allowedHosts: [...allowedHosts], tabs: allowed.map((t) => ({ tabId: t.tabId, title: t.title || '', url: t.url || '', shared: 'read', owner: t.owner || 'user', ephemeral: t.ephemeral === true, frozen: t.frozen === undefined || t.frozen === null ? 'unknown' : t.frozen, discarded: t.discarded === undefined || t.discarded === null ? 'unknown' : t.discarded, status: t.status === undefined || t.status === null ? 'unknown' : t.status, active: t.active === undefined || t.active === null ? 'unknown' : t.active, pageState: t.pageState === undefined || t.pageState === null ? 'unknown' : t.pageState })), recentlyDropped: dropped }, null, 2)
@@ -633,7 +645,7 @@ export function buildToolSpecs(server, cfg, ready) {
           catch (e) { throw classifyReadError(e, 'edge_read') }
           if (!r || typeof r !== 'object') throw new Error('READ_FAILED: page.read returned no data')
           if (typeof r.url !== 'string' || !r.url || typeof r.text !== 'string') throw new Error('READ_MALFORMED: extension returned a read result without string url/text')
-          if (!hostInAllowList(hostFromUrl(r.url), allowedHosts)) throw new Error('HOST_NOT_ALLOWED: page url host is not in allowedHosts')
+          if (!urlAllowedInScope(r.url, allowedHosts)) throw new Error('HOST_NOT_ALLOWED: page url is not allowed by allowedHosts')
           const text = r.text
           const clipped = text.length > maxChars ? text.slice(0, maxChars) + '\n…[truncated]' : text
           const links = Array.isArray(r.links) ? r.links.slice(0, 20) : []
@@ -666,7 +678,7 @@ export function buildToolSpecs(server, cfg, ready) {
           catch (e) { throw classifyReadError(e, 'edge_snapshot') }
           if (!r || typeof r !== 'object') throw new Error('SNAPSHOT_FAILED: page.snapshot returned no data')
           if (typeof r.url !== 'string' || !r.url || typeof r.text !== 'string' || !Array.isArray(r.elements)) throw new Error('SNAPSHOT_MALFORMED: extension returned a snapshot with missing/invalid url, text or elements')
-          if (!hostInAllowList(hostFromUrl(r.url), allowedHosts)) throw new Error('HOST_NOT_ALLOWED: page url host is not in allowedHosts')
+          if (!urlAllowedInScope(r.url, allowedHosts)) throw new Error('HOST_NOT_ALLOWED: page url is not allowed by allowedHosts')
           const text = r.text
           const clipped = text.length > maxChars ? text.slice(0, maxChars) + '\n…[truncated]' : text
           const els = r.elements.slice(0, 150)
@@ -712,7 +724,7 @@ export function buildToolSpecs(server, cfg, ready) {
             try { u = new URL(url) } catch {}
             if (!u) throw new Error('INVALID_ARGS: url must be a valid URL')
             if (!/^https?:$/.test(u.protocol)) throw new Error('INVALID_ARGS: only http/https urls are allowed')
-            if (!hostInAllowList(hostFromUrl(url), allowedHosts)) throw new Error('HOST_NOT_ALLOWED: target url host is not in allowedHosts')
+            if (!urlAllowedInScope(url, allowedHosts)) throw new Error('HOST_NOT_ALLOWED: target url is not allowed by allowedHosts')
             return { url, timeoutMs: numberInRange(a.timeoutMs, 'timeoutMs', 15000, 1000, 60000) }
           },
           mapResult(data, tab, extra) {

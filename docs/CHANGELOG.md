@@ -1,5 +1,13 @@
 # Changelog · Edge Research
 
+## 0.2.3 build 20261226-r5（2026-12-26 全公开域通配功能迭代）
+- 能力包版本号 0.2.2 → 0.2.3；底层 Edge Bridge 插件与扩展 0.2.1 → 0.2.2（`plugin/edge-bridge/package.json`、`extension/manifest.json`）。构建修订号 `20261226-r5`。
+- 按用户确认的「所有公开网站」档位：默认配置 `allowedHosts: ['*']`、`backgroundPublicDomains: ['*']`，`backgroundLoginDomains: []`。后台公开检索与个人只读共享均支持任意公开 HTTP(S) 域名及子域（端口仅 80/443），不再限于六域；旧的显式域名列表配置继续兼容。
+- `'*'` 继续拒绝：localhost、IP 字面量、单标签主机名、私有/内网后缀（`.local`、`.localhost`、`.localdomain`、`.internal`、`.intranet`、`.lan`、`.home`、`.arpa`、`.corp`、`.private`）、URL userinfo、非 HTTP(S) 协议与非 80/443 端口；login/account/payment 等敏感路径与 token/password/session 等敏感查询键、`BG_SAFETY_EXPR` 页面安全闸均保留。
+- 改动：`lib/allowlist.js` 新增 `isPublicHost` / `sensitiveTargetReason` / `urlAllowedInScope`；`lib/config.js`、`lib/fetch-service.js`、`lib/tools.js` 接入通配范围；`extension/background.js` 的个人共享与后台模式双层校验、敏感检查同步；`extension/sidepanel.js` / `sidepanel.html` 增加「所有公开网站」选项与提示；`cordis.patch.yml` 默认配置改为 `['*']`；`test/verify-manifest.mjs` 更新并新增 `test/wildcard-selftest.mjs`。不新增浏览器权限，`host_permissions=[]`。
+- r5 离线验证：`node --check` 通过；`verify-manifest.mjs` 56 checks PASS；`r56-selftest.mjs` 43 checks PASS；`r57-selftest.mjs` 21 checks PASS；`wildcard-selftest.mjs` 8 checks PASS（含宿主+扩展双层拒绝、直连扩展 RPC 防绕过、host 二次校验、edge-fetch 服务）。未重跑真实 Edge 扩展重载/真实网页盲测；安装验证见 `docs/STATUS.md`。
+- 打包：`CHECKSUMS.sha256` 重建，ZIP `edge-research-0.2.3-20261226-r5.zip` 重新打包并做解包校验；旧版本（r4/r3/r2/r1）保留。
+
 ## 0.2.2 build 20261225-r4（2026-12-25 版本补升封装）
 - 按已确定的新版本规则，将能力包版本号由 0.2.1 补升为 0.2.2；本次为封装修订，不是功能迭代。
 - 同步更新能力包 README、VERSION、manifest、docs 标题与 Skill 版本说明到 0.2.2 / build 20261225-r4；`CHECKSUMS.sha256` 重建。

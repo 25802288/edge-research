@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-edge-bridge",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Phase 0 probe skeleton: DSH harness bridge to the daily Microsoft Edge profile via an unpacked MV3 extension and a loopback WebSocket server.",

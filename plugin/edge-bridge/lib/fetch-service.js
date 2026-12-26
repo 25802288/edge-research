@@ -3,7 +3,7 @@
 //   { ok: true, html, finalUrl, statusCode, mimeType, truncated }
 //   { ok: false, error: { code, message } }
 // Never guesses a status code and never silently swallows an extension failure.
-import { hostInAllowList, hostFromUrl } from './allowlist.js'
+import { hostFromUrl, urlAllowedInScope } from './allowlist.js'
 
 function err(code, message) { return { ok: false, error: { code, message } } }
 
@@ -23,9 +23,9 @@ export function createEdgeFetchService({ request, allowedHosts, ready, audit = (
         audit({ action: 'edge_fetch', host, ok: false, code: 'ALLOWLIST_EMPTY' })
         return err('ALLOWLIST_EMPTY', 'allowedHosts is empty: fetch requires a non-empty allowlist')
       }
-      if (!hostInAllowList(host, hosts)) {
+      if (!urlAllowedInScope(url, hosts)) {
         audit({ action: 'edge_fetch', host, ok: false, code: 'HOST_NOT_ALLOWED' })
-        return err('HOST_NOT_ALLOWED', 'host is not in allowedHosts: ' + host)
+        return err('HOST_NOT_ALLOWED', 'url is not allowed by allowedHosts (in "*" mode only public HTTP(S) pages on ports 80/443, without login/account/payment-like paths or sensitive query keys): ' + host)
       }
       if (signal && signal.aborted) return err('ABORTED', 'aborted before start')
       const timeoutMs = Math.max(200, Math.min(Number(opts.timeoutMs) || 30000, 60000))

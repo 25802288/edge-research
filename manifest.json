@@ -1,8 +1,9 @@
 {
   "name": "edge-research",
-  "version": "0.2.2",
-  "base": "Edge Bridge 0.2.1 (stable, accepted; port-reuse iteration build 20261225-r2; docs-only revision 20261225-r3 adds port-alignment iteration record; packaging revision build 20261225-r4 bumps the Edge Research capability package to 0.2.2 without changing Edge Bridge code)",
+  "version": "0.2.3",
+  "base": "Edge Bridge 0.2.2 (all-public wildcard iteration build 20261226-r5; base accepted 0.2.1; port-reuse build 20261225-r2; docs revision 20261225-r3; packaging revision 20261225-r4; r5 opens allowedHosts and backgroundPublicDomains to public HTTP(S) hosts while keeping login/account/payment pages blocked)",
   "createdAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "skill": {
     "name": "edge-research",
     "path": "skill/edge-research/SKILL.md"
@@ -19,11 +20,15 @@
     "componentList": "manifest.json"
   },
   "verification": {
-    "newSessionAutoInvocation": "PASS",
-    "offlineRegression": "PASS",
-    "realEdgeBlindAcceptance": "PASS (3 tasks)",
+    "newSessionAutoInvocation": "PASS (0.2.1 baseline; not rerun in r5)",
+    "offlineRegression": "PASS (r5: wildcard-selftest 8, r56 43, r57 21, verify-manifest 56, node --check)",
+    "realEdgeBlindAcceptance": "PASS (3 tasks, 0.2.1 baseline; not rerun in r5)",
     "bridgePortReuse": "PASS (isolated stateDir p1=p2=50009)",
-    "bridgeSyntaxCheck": "PASS (node --check)"
+    "bridgeSyntaxCheck": "PASS (node --check)",
+    "wildcardScopeRegression": "PASS (wildcard-selftest.mjs, 8 checks)",
+    "r56Selftest": "PASS (43 checks)",
+    "r57Selftest": "PASS (21 checks)",
+    "verifyManifest": "PASS (56 checks)"
   },
   "excluded": [
     "login info",
@@ -37,7 +42,7 @@
     "session files",
     "model credentials"
   ],
-  "build": "20261225-r4",
-  "revision": 4,
-  "packagedAt": "2026-12-25T20:02:30+08:00"
+  "build": "20261226-r5",
+  "revision": 5,
+  "packagedAt": "2026-12-26T19:30:00+08:00"
 }
